@@ -6,8 +6,15 @@ import Footer from "../components/layout/Footer";
 import Button from "../components/ui/Button";
 
 import { createProduct } from "../services/productService";
-import { uploadProductImage } from "../services/storageService";
+import { uploadProductImages } from "../services/storageService";
 import { useProducts } from "../context/ProductContext";
+
+type SelectedImage = {
+  file: File;
+  preview: string;
+};
+
+const MAX_IMAGES = 5;
 
 export default function Sell() {
   const navigate = useNavigate();
@@ -18,23 +25,54 @@ export default function Sell() {
   const [category, setCategory] = useState("Phones");
   const [location, setLocation] = useState("");
   const [description, setDescription] = useState("");
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [selectedImages, setSelectedImages] = useState<SelectedImage[]>([]);
   const [loading, setLoading] = useState(false);
+
+  function handleImagesChange(
+    e: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+
+    if (files.length === 0) return;
+
+    const remaining = MAX_IMAGES - selectedImages.length;
+
+    if (files.length > remaining) {
+      alert(`You can add up to ${MAX_IMAGES} photos per listing.`);
+    }
+
+    const accepted = files.slice(0, remaining).map((file) => ({
+      file,
+      preview: URL.createObjectURL(file),
+    }));
+
+    setSelectedImages((prev) => [...prev, ...accepted]);
+  }
+
+  function removeImage(index: number) {
+    setSelectedImages((prev) => {
+      URL.revokeObjectURL(prev[index].preview);
+      return prev.filter((_, i) => i !== index);
+    });
+  }
 
   async function handleSubmit(
     event: React.FormEvent<HTMLFormElement>
   ) {
     event.preventDefault();
 
-    if (!imageFile) {
-      alert("Please choose a product image.");
+    if (selectedImages.length === 0) {
+      alert("Please add at least one photo.");
       return;
     }
 
     try {
       setLoading(true);
 
-      const imageUrl = await uploadProductImage(imageFile);
+      const imageUrls = await uploadProductImages(
+        selectedImages.map((item) => item.file)
+      );
 
       await createProduct({
         title,
@@ -42,7 +80,8 @@ export default function Sell() {
         category,
         location,
         description,
-        image: imageUrl,
+        image: imageUrls[0],
+        images: imageUrls,
       });
 
       await refreshProducts();
@@ -173,23 +212,58 @@ export default function Sell() {
 
               <div>
                 <label className="mb-1.5 block text-sm font-semibold sm:mb-2 sm:text-base">
-                  Product Image
+                  Photos ({selectedImages.length}/{MAX_IMAGES})
                 </label>
 
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) =>
-                    setImageFile(
-                      e.target.files ? e.target.files[0] : null
-                    )
-                  }
-                  className="w-full rounded-xl border p-3 text-sm sm:p-4 sm:text-base"
-                  required
-                />
+                {selectedImages.length < MAX_IMAGES && (
+                  <label className="flex cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-orange-300 bg-orange-50 p-4 text-sm font-semibold text-orange-600 transition hover:bg-orange-100 sm:text-base">
+                    📷{" "}
+                    {selectedImages.length === 0
+                      ? "Add photos"
+                      : "Add more photos"}
+
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleImagesChange}
+                      className="hidden"
+                    />
+                  </label>
+                )}
+
+                {selectedImages.length > 0 && (
+                  <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-3">
+                    {selectedImages.map((item, index) => (
+                      <div key={item.preview} className="relative">
+                        <img
+                          src={item.preview}
+                          alt={`Photo ${index + 1}`}
+                          className="aspect-square w-full rounded-xl object-cover"
+                        />
+
+                        {index === 0 && (
+                          <span className="absolute bottom-1 left-1 rounded-full bg-orange-500 px-2 py-0.5 text-[10px] font-bold text-white">
+                            Cover
+                          </span>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => removeImage(index)}
+                          aria-label="Remove photo"
+                          className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-sm font-bold text-white"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 <p className="mt-2 text-xs text-gray-500 sm:text-sm">
-                  Choose a clear photo of your item.
+                  Add up to {MAX_IMAGES} clear photos. The first one is your
+                  cover photo.
                 </p>
               </div>
 
