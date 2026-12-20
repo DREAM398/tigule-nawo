@@ -1,3 +1,5 @@
+import { Link, useLocation } from "react-router-dom";
+
 import ProductCard from "../product/ProductCard";
 import Button from "../ui/Button";
 import SectionTitle from "../ui/SectionTitle";
@@ -9,6 +11,9 @@ export default function FeaturedProducts() {
     search,
     selectedCategory,
   } = useProducts();
+
+  const { pathname } = useLocation();
+  const onMarketplace = pathname === "/marketplace";
 
   const filteredProducts = products.filter((product) => {
     const keyword = search.toLowerCase();
@@ -27,16 +32,20 @@ export default function FeaturedProducts() {
   });
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-20">
-      <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:mb-10 sm:flex-row sm:items-center sm:gap-6">
+    <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
+      <div className="mb-5 flex flex-col items-start justify-between gap-3 sm:mb-8 sm:flex-row sm:items-center sm:gap-6">
         <SectionTitle
           title="🔥 Fresh on Tigule Nawo"
           subtitle="Recently added products from students across Malawi."
         />
 
-        <Button>
-          View All
-        </Button>
+        {!onMarketplace && (
+          <Link to="/marketplace">
+            <Button>
+              View All
+            </Button>
+          </Link>
+        )}
       </div>
 
       {filteredProducts.length === 0 ? (
@@ -50,7 +59,7 @@ export default function FeaturedProducts() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
           {filteredProducts.map((product) => (
             <ProductCard
               key={product.id}
