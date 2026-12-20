@@ -27,11 +27,11 @@ export default function Categories() {
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
-      <h2 className="mb-4 text-xl font-bold sm:mb-8 sm:text-3xl">
+      <h2 className="mb-4 text-2xl font-black text-gray-900 sm:mb-6 sm:text-3xl">
         Browse Categories
       </h2>
 
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-5 lg:grid-cols-8">
+      <div className="grid grid-cols-4 gap-2 sm:gap-4 lg:grid-cols-8">
         {categories.map((category) => {
           const Icon = category.icon;
           const active = selectedCategory === category.name;
@@ -40,7 +40,7 @@ export default function Categories() {
             <button
               key={category.name}
               onClick={() => setSelectedCategory(category.name)}
-              className={`rounded-xl p-3 text-center shadow transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:rounded-2xl sm:p-6 ${
+              className={`rounded-xl px-1 py-3 text-center shadow transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:rounded-2xl sm:p-6 ${
                 active
                   ? "bg-orange-500 text-white"
                   : "bg-white text-gray-800"
@@ -59,7 +59,7 @@ export default function Categories() {
                 }`}
               />
 
-              <p className="mt-2 text-xs font-semibold sm:mt-4 sm:text-base">
+              <p className="mt-2 text-[11px] font-semibold sm:mt-4 sm:text-base">
                 {category.name}
               </p>
             </button>
