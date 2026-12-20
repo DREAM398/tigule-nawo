@@ -8,5 +8,6 @@ export type Product = {
   location: string;
   description: string;
   image: string;
+  images?: string[];
   sold?: boolean;
 };
