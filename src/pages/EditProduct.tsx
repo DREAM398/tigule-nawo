@@ -11,7 +11,14 @@ import {
   updateProduct,
 } from "../services/productService";
 
-import { uploadProductImage } from "../services/storageService";
+import { uploadProductImages } from "../services/storageService";
+
+type SelectedImage = {
+  file: File;
+  preview: string;
+};
+
+const MAX_IMAGES = 5;
 
 export default function EditProduct() {
   const { id } = useParams();
@@ -24,11 +31,13 @@ export default function EditProduct() {
   const [location, setLocation] = useState("");
   const [description, setDescription] = useState("");
 
-  const [image, setImage] = useState("");
-  const [newImage, setNewImage] = useState<File | null>(null);
+  const [existingImages, setExistingImages] = useState<string[]>([]);
+  const [newImages, setNewImages] = useState<SelectedImage[]>([]);
 
   const [loading, setLoading] = useState(false);
   const [pageLoading, setPageLoading] = useState(true);
+
+  const totalImages = existingImages.length + newImages.length;
 
   useEffect(() => {
     if (id) {
@@ -47,13 +56,54 @@ export default function EditProduct() {
       setCategory(product.category);
       setLocation(product.location);
       setDescription(product.description);
-      setImage(product.image);
+
+      const current: string[] =
+        product.images && product.images.length > 0
+          ? product.images
+          : product.image
+          ? [product.image]
+          : [];
+
+      setExistingImages(current);
     } catch (error) {
       console.error("Load Product Error:", error);
       alert("Failed to load product.");
     } finally {
       setPageLoading(false);
     }
+  }
+
+  function handleImagesChange(
+    e: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+
+    if (files.length === 0) return;
+
+    const remaining = MAX_IMAGES - totalImages;
+
+    if (files.length > remaining) {
+      alert(`You can have up to ${MAX_IMAGES} photos per listing.`);
+    }
+
+    const accepted = files.slice(0, remaining).map((file) => ({
+      file,
+      preview: URL.createObjectURL(file),
+    }));
+
+    setNewImages((prev) => [...prev, ...accepted]);
+  }
+
+  function removeExistingImage(index: number) {
+    setExistingImages((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  function removeNewImage(index: number) {
+    setNewImages((prev) => {
+      URL.revokeObjectURL(prev[index].preview);
+      return prev.filter((_, i) => i !== index);
+    });
   }
 
   async function handleSubmit(
@@ -63,14 +113,23 @@ export default function EditProduct() {
 
     if (!id) return;
 
+    if (totalImages === 0) {
+      alert("Please keep or add at least one photo.");
+      return;
+    }
+
     try {
       setLoading(true);
 
-      let imageUrl = image;
+      let uploaded: string[] = [];
 
-      if (newImage) {
-        imageUrl = await uploadProductImage(newImage);
+      if (newImages.length > 0) {
+        uploaded = await uploadProductImages(
+          newImages.map((item) => item.file)
+        );
       }
+
+      const allImages = [...existingImages, ...uploaded];
 
       await updateProduct(id, {
         title,
@@ -78,7 +137,8 @@ export default function EditProduct() {
         category,
         location,
         description,
-        image: imageUrl,
+        image: allImages[0],
+        images: allImages,
       });
 
       //refresh all the products 
@@ -235,30 +295,83 @@ export default function EditProduct() {
 
               <div>
                 <label className="mb-1.5 block text-sm font-semibold sm:mb-2 sm:text-base">
-                  Current Image
+                  Photos ({totalImages}/{MAX_IMAGES})
                 </label>
 
-                <img
-                  src={image}
-                  alt={title}
-                  className="mb-3 h-40 w-full rounded-xl object-cover sm:mb-4 sm:h-56"
-                />
+                {totalImages > 0 && (
+                  <div className="mb-3 grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-3">
+                    {existingImages.map((url, index) => (
+                      <div key={url} className="relative">
+                        <img
+                          src={url}
+                          alt={`Photo ${index + 1}`}
+                          className="aspect-square w-full rounded-xl object-cover"
+                        />
 
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) =>
-                    setNewImage(
-                      e.target.files
-                        ? e.target.files[0]
-                        : null
-                    )
-                  }
-                  className="w-full rounded-xl border p-3 text-sm sm:p-4 sm:text-base"
-                />
+                        {index === 0 && (
+                          <span className="absolute bottom-1 left-1 rounded-full bg-orange-500 px-2 py-0.5 text-[10px] font-bold text-white">
+                            Cover
+                          </span>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => removeExistingImage(index)}
+                          aria-label="Remove photo"
+                          className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-sm font-bold text-white"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+
+                    {newImages.map((item, index) => (
+                      <div key={item.preview} className="relative">
+                        <img
+                          src={item.preview}
+                          alt={`New photo ${index + 1}`}
+                          className="aspect-square w-full rounded-xl object-cover"
+                        />
+
+                        {existingImages.length === 0 && index === 0 && (
+                          <span className="absolute bottom-1 left-1 rounded-full bg-orange-500 px-2 py-0.5 text-[10px] font-bold text-white">
+                            Cover
+                          </span>
+                        )}
+
+                        <span className="absolute bottom-1 right-1 rounded-full bg-green-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                          New
+                        </span>
+
+                        <button
+                          type="button"
+                          onClick={() => removeNewImage(index)}
+                          aria-label="Remove photo"
+                          className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-sm font-bold text-white"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {totalImages < MAX_IMAGES && (
+                  <label className="flex cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-orange-300 bg-orange-50 p-4 text-sm font-semibold text-orange-600 transition hover:bg-orange-100 sm:text-base">
+                    📷 Add photos
+
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleImagesChange}
+                      className="hidden"
+                    />
+                  </label>
+                )}
 
                 <p className="mt-2 text-xs text-gray-500 sm:text-sm">
-                  Leave empty if you don't want to change the image.
+                  Tap × to remove a photo. The first photo is your cover.
                 </p>
               </div>
 
