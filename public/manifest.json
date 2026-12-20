@@ -1,7 +1,7 @@
 {
   "name": "Tigule Nawo",
   "short_name": "Tigule Nawo",
-  "description": "Malawi's Student Marketplace — Buy, Sell, Save",
+  "description": "Malawi's Student Marketplace. Buy, Sell, Save.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fff7ed",
