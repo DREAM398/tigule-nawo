@@ -7,6 +7,7 @@ export async function createProduct(product: {
   location: string;
   description: string;
   image: string;
+  images: string[];
 }) {
   const {
     data: { user },
@@ -91,6 +92,7 @@ export async function updateProduct(
     location: string;
     description: string;
     image: string;
+    images: string[];
   }
 ) {
   const { data, error } = await supabase
