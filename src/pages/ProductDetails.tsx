@@ -13,6 +13,8 @@ import {
   Heart,
   Share2,
   Flag,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
 import type { Product } from "../types/product";
@@ -28,6 +30,7 @@ export default function ProductDetails() {
 
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
+  const [activeImage, setActiveImage] = useState(0);
 
   const [showReportForm, setShowReportForm] = useState(false);
   const [reportReason, setReportReason] = useState("");
@@ -40,6 +43,7 @@ export default function ProductDetails() {
       try {
         const data = await getProduct(id);
         setProduct(data as Product);
+        setActiveImage(0);
       } catch (error) {
         console.error(error);
       } finally {
@@ -152,6 +156,23 @@ export default function ProductDetails() {
     );
   }
 
+  const images: string[] =
+    product.images && product.images.length > 0
+      ? product.images
+      : [product.image];
+
+  function showPrevious() {
+    setActiveImage((current) =>
+      current === 0 ? images.length - 1 : current - 1
+    );
+  }
+
+  function showNext() {
+    setActiveImage((current) =>
+      current === images.length - 1 ? 0 : current + 1
+    );
+  }
+
   return (
     <>
       <Navbar />
@@ -160,13 +181,61 @@ export default function ProductDetails() {
         <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-16">
           <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
 
-            {/* Product Image */}
+            {/* Product Images */}
             <div>
-              <img
-                src={product.image}
-                alt={product.title}
-                className="w-full rounded-2xl shadow-lg sm:rounded-3xl"
-              />
+              <div className="relative">
+                <img
+                  src={images[activeImage] ?? images[0]}
+                  alt={product.title}
+                  className="aspect-[4/3] w-full rounded-2xl bg-white object-contain shadow-lg sm:rounded-3xl"
+                />
+
+                {images.length > 1 && (
+                  <>
+                    <button
+                      onClick={showPrevious}
+                      aria-label="Previous photo"
+                      className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-2 text-white transition hover:bg-black/70"
+                    >
+                      <ChevronLeft size={20} />
+                    </button>
+
+                    <button
+                      onClick={showNext}
+                      aria-label="Next photo"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-2 text-white transition hover:bg-black/70"
+                    >
+                      <ChevronRight size={20} />
+                    </button>
+
+                    <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white">
+                      {activeImage + 1} / {images.length}
+                    </span>
+                  </>
+                )}
+              </div>
+
+              {images.length > 1 && (
+                <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                  {images.map((url, index) => (
+                    <button
+                      key={url}
+                      onClick={() => setActiveImage(index)}
+                      className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 sm:h-20 sm:w-20 ${
+                        index === activeImage
+                          ? "border-orange-500"
+                          : "border-transparent opacity-70"
+                      }`}
+                    >
+                      <img
+                        src={url}
+                        alt={`${product.title} photo ${index + 1}`}
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Product Information */}
