@@ -2,7 +2,6 @@ import { Link, useLocation } from "react-router-dom";
 
 import ProductCard from "../product/ProductCard";
 import Button from "../ui/Button";
-import SectionTitle from "../ui/SectionTitle";
 import { useProducts } from "../../context/ProductContext";
 
 export default function FeaturedProducts() {
@@ -32,12 +31,20 @@ export default function FeaturedProducts() {
   });
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
+    <section
+      id="listings"
+      className="mx-auto max-w-7xl scroll-mt-20 px-4 py-6 sm:px-6 sm:py-10"
+    >
       <div className="mb-5 flex flex-col items-start justify-between gap-3 sm:mb-8 sm:flex-row sm:items-center sm:gap-6">
-        <SectionTitle
-          title="🔥 Fresh on Tigule Nawo"
-          subtitle="Recently added products from students across Malawi."
-        />
+        <div>
+          <h2 className="text-2xl font-black text-gray-900 sm:text-4xl">
+            🔥 Fresh on Tigule Nawo
+          </h2>
+
+          <p className="mt-1 text-sm text-gray-600 sm:text-base">
+            Recently added products from students across Malawi.
+          </p>
+        </div>
 
         {!onMarketplace && (
           <Link to="/marketplace">
