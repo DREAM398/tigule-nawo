@@ -6,7 +6,6 @@ import Categories from "../components/home/Categories";
 import Stats from "../components/home/Stats";
 import FeaturedProducts from "../components/home/FeaturedProducts";
 
-import Button from "../components/ui/Button";
 import { Link } from "react-router-dom";
 
 export default function Home() {
@@ -35,17 +34,19 @@ export default function Home() {
 
           <SearchBar />
 
-          <div className="mt-6 flex w-full flex-col gap-3 sm:mt-8 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center sm:gap-4">
-            <Link to="/marketplace" className="w-full sm:w-auto">
-              <Button>
-                🛒 Browse Marketplace
-              </Button>
+          <div className="mt-6 flex w-full flex-col gap-3 sm:mt-8 sm:w-auto sm:flex-row sm:justify-center sm:gap-4">
+            <Link
+              to="/marketplace"
+              className="block w-full rounded-xl bg-orange-500 px-8 py-3 text-center font-bold text-white transition hover:bg-orange-600 sm:w-auto"
+            >
+              🛒 Browse Marketplace
             </Link>
 
-            <Link to="/sell" className="w-full sm:w-auto">
-              <Button variant="secondary">
-                ➕ Sell an Item
-              </Button>
+            <Link
+              to="/sell"
+              className="block w-full rounded-xl border-2 border-orange-500 px-8 py-3 text-center font-bold text-orange-500 transition hover:bg-orange-100 sm:w-auto"
+            >
+              ➕ Sell an Item
             </Link>
           </div>
         </section>
