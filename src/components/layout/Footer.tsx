@@ -73,11 +73,11 @@ export default function Footer() {
             <div className="space-y-3 text-gray-400">
               {/* Email */}
               <a
-                href="mailto:support@tigulenawo.com"
+                href="mailto:tigulenawo2@gmail.com"
                 className="flex items-center gap-3 hover:text-orange-500"
               >
                 <Mail size={18} className="shrink-0" />
-                <span className="break-all">support@tigulenawo.com</span>
+                <span className="break-all">tigulenawo2@gmail.com</span>
               </a>
 
               {/* Phone */}
