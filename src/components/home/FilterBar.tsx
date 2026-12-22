@@ -15,7 +15,7 @@ export default function FilterBar() {
   const { selectedCategory, setSelectedCategory } = useProducts();
 
   return (
-    <div className="mt-4 flex gap-2 overflow-x-auto pb-2 sm:mt-6 sm:flex-wrap sm:gap-3 sm:overflow-visible sm:pb-0">
+    <div className="mt-4 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] sm:mt-6 sm:flex-wrap sm:gap-3 sm:overflow-visible sm:pb-0 [&::-webkit-scrollbar]:hidden">
       {filters.map((name) => {
         const active = selectedCategory === name;
 
